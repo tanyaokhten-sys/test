@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual Review — AI Image Critique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white: #ffffff;
+      --bg: #f5f3f0;
+      --surface: #ffffff;
+      --surface-2: #f9f8f6;
+      --border: #e8e4df;
+      --border-light: #f0ede9;
+      --text-primary: #1a1916;
+      --text-secondary: #6b6762;
+      --text-muted: #a09c97;
+      --accent: #5b7f6e;
+      --accent-light: #edf3f0;
+      --accent-dark: #3d5c4e;
+      --accent-hover: #4a6b5c;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 32px rgba(0,0,0,0.10), 0 4px 8px rgba(0,0,0,0.05);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --radius-lg: 16px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(245, 243, 240, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-mark svg { width: 16px; height: 16px; }
+
+    .logo-text {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 17px;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      text-transform: uppercase;
+    }
+
+    nav { display: flex; align-items: center; gap: 28px; }
+
+    nav a {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 400;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    nav a:hover { color: var(--accent); }
+
+    .btn {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 9px 20px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+    }
+
+    .btn-outline:hover { background: var(--accent); color: #fff; }
+
+    .btn-lg {
+      font-size: 14px;
+      padding: 14px 32px;
+      border-radius: var(--radius);
+    }
+
+    /* ── Hero ── */
+    .hero {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 80px 24px 64px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 99px;
+      margin-bottom: 28px;
+      border: 1px solid rgba(91,127,110,0.2);
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+    }
+
+    .hero h1 {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: clamp(42px, 6vw, 72px);
+      line-height: 1.0;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: 22px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: var(--text-secondary);
+      max-width: 540px;
+      margin: 0 auto 36px;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-meta {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .hero-meta span::before {
+      content: '✓ ';
+      color: var(--accent);
+    }
+
+    /* ── Main content area ── */
+    .main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    /* ── Upload Card ── */
+    #upload-section { display: block; }
+    #result-section { display: none; }
+
+    .upload-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .upload-card-header {
+      padding: 28px 32px 0;
+    }
+
+    .section-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 22px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .upload-zone {
+      margin: 24px 32px 32px;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 56px 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      background: var(--surface-2);
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-light);
+    }
+
+    .upload-zone.drag-over { transform: scale(1.01); }
+
+    .upload-icon {
+      width: 52px;
+      height: 52px;
+      background: var(--border-light);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px;
+      transition: background 0.2s;
+    }
+
+    .upload-zone:hover .upload-icon, .upload-zone.drag-over .upload-icon {
+      background: rgba(91,127,110,0.15);
+    }
+
+    .upload-icon svg { width: 22px; height: 22px; color: var(--text-muted); transition: color 0.2s; }
+    .upload-zone:hover .upload-icon svg, .upload-zone.drag-over .upload-icon svg { color: var(--accent); }
+
+    .upload-title {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 17px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .upload-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .upload-formats {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 16px;
+      letter-spacing: 0.04em;
+    }
+
+    #file-input { display: none; }
+
+    /* ── Loading ── */
+    .loading-state {
+      display: none;
+      text-align: center;
+      padding: 60px 32px;
+    }
+
+    .loading-state.active { display: block; }
+
+    .loader {
+      width: 40px;
+      height: 40px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 300px;
+      margin: 20px auto 0;
+    }
+
+    .loading-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: color 0.4s;
+    }
+
+    .loading-step.done { color: var(--accent); }
+    .loading-step.active { color: var(--text-primary); }
+
+    .step-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+      transition: background 0.4s;
+    }
+
+    .loading-step.done .step-dot { background: var(--accent); }
+    .loading-step.active .step-dot { background: var(--text-primary); animation: pulse 1s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── Result layout ── */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .result-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── Image Preview Panel ── */
+    .image-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 82px;
+    }
+
+    .image-panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .image-panel-title {
+      font-family: 'Oswald', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .image-panel img {
+      width: 100%;
+      height: auto;
+      max-height: 520px;
+      object-fit: contain;
+      display: block;
+      background: var(--surface-2);
+    }
+
+    .image-panel-meta {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      gap: 20px;
+    }
+
+    .image-meta-item {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .image-meta-item strong {
+      display: block;
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    /* ── Critique Panel ── */
+    .critique-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .critique-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .critique-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .critique-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .critique-title {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .score-badge {
+      text-align: center;
+      background: var(--accent-light);
+      border: 1px solid rgba(91,127,110,0.2);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      flex-shrink: 0;
+    }
+
+    .score-value {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 32px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .critique-impression {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .score-bar-row {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .score-bar-item { display: flex; align-items: center; gap: 10px; }
+
+    .score-bar-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      width: 110px;
+      flex-shrink: 0;
+    }
+
+    .score-bar-track {
+      flex: 1;
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .score-bar-num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      width: 28px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ── Critique Sections ── */
+    .critique-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .critique-section-header {
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .critique-section-header:hover { background: var(--surface-2); }
+    .critique-section.open .critique-section-header { border-bottom-color: var(--border-light); }
+
+    .critique-section-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .critique-section-icon svg { width: 15px; height: 15px; color: var(--accent); }
+
+    .critique-section-name {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .critique-section-num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .critique-chevron {
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+      transition: transform 0.25s;
+    }
+
+    .critique-section.open .critique-chevron { transform: rotate(180deg); }
+
+    .critique-section-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+
+    .critique-section.open .critique-section-body { max-height: 600px; }
+
+    .critique-section-content {
+      padding: 18px 20px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .critique-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .critique-tag {
+      font-size: 11px;
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .critique-tag.positive { background: var(--accent-light); border-color: rgba(91,127,110,0.2); color: var(--accent-dark); }
+    .critique-tag.caution { background: #fef8ed; border-color: rgba(200,150,50,0.2); color: #8a6520; }
+
+    /* ── Pros / Cons ── */
+    .pros-cons-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    @media (max-width: 560px) { .pros-cons-grid { grid-template-columns: 1fr; } }
+
+    .pros-cons-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pros-cons-label {
+      font-family: 'Oswald', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pros-cons-label.pros { color: var(--accent); }
+    .pros-cons-label.cons { color: #b07d3a; }
+
+    .pros-cons-label svg { width: 14px; height: 14px; }
+
+    .pros-cons-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pros-cons-list li {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      padding-left: 16px;
+      position: relative;
+    }
+
+    .pros-cons-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 8px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .pros-cons-card.works .pros-cons-list li::before { background: var(--accent); }
+    .pros-cons-card.improve .pros-cons-list li::before { background: #c49a3a; }
+
+    /* ── Final score card ── */
+    .final-score-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .final-score-number {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 56px;
+      color: var(--accent);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .final-score-number span {
+      font-size: 24px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .final-score-info { flex: 1; }
+
+    .final-score-title {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .final-score-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .star-row {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 8px;
+    }
+
+    .star { color: var(--accent); font-size: 16px; }
+    .star.empty { color: var(--border); }
+
+    /* ── Upload another ── */
+    .upload-another {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 8px 0;
+    }
+
+    /* ── Features strip ── */
+    .features-strip {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 680px) { .features-strip { grid-template-columns: 1fr; } }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--accent-light);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .feature-icon svg { width: 18px; height: 18px; color: var(--accent); }
+
+    .feature-title {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+    }
+
+    .footer-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-copy {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ── Notification ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--text-primary);
+      color: #fff;
+      font-size: 13px;
+      padding: 12px 18px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .hero { padding: 56px 24px 48px; }
+    }
+
+    @media (max-width: 580px) {
+      nav { display: none; }
+      .hero h1 { font-size: 36px; }
+      .features-strip { display: none; }
+      .upload-zone { padding: 40px 20px; }
+      .final-score-card { flex-direction: column; text-align: center; }
+    }
+
+    /* Animate in */
+    .fade-in {
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="header-inner">
+    <a href="#" class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="6" height="6" rx="1" fill="white" opacity="0.9"/>
+          <rect x="9" y="1" width="6" height="6" rx="1" fill="white" opacity="0.6"/>
+          <rect x="1" y="9" width="6" height="6" rx="1" fill="white" opacity="0.6"/>
+          <rect x="9" y="9" width="6" height="6" rx="1" fill="white" opacity="0.3"/>
+        </svg>
+      </div>
+      <span class="logo-text">Visual Review</span>
+    </a>
+    <nav>
+      <a href="#">How it works</a>
+      <a href="#">Examples</a>
+      <a href="#">About</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-badge">AI-Powered Visual Analysis</div>
+  <h1>Get Expert<br />Critique on <em>Any</em><br />Visual Work</h1>
+  <p>Upload your image and receive structured, honest feedback on composition, color, typography, hierarchy, and more — in seconds.</p>
+  <div class="hero-actions">
+    <button class="btn btn-primary btn-lg" onclick="document.getElementById('upload-zone').click()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Upload Image for Critique
+    </button>
+    <a href="#" class="btn btn-ghost btn-lg">View Examples</a>
+  </div>
+  <div class="hero-meta">
+    <span>Free to use</span>
+    <span>No sign-up needed</span>
+    <span>Instant results</span>
+  </div>
+</section>
+
+<!-- ── Main ── -->
+<div class="main">
+
+  <!-- Upload Section -->
+  <div id="upload-section">
+    <div class="upload-card">
+      <div class="upload-card-header">
+        <div class="section-label">Step 01</div>
+        <div class="section-title">Upload Your Image</div>
+      </div>
+
+      <!-- Upload zone -->
+      <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+        <div class="upload-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+        </div>
+        <div class="upload-title">Drop your image here</div>
+        <div class="upload-sub">or click to browse files</div>
+        <button class="btn btn-primary" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
+          Choose File
+        </button>
+        <div class="upload-formats">Supports JPG, PNG, WEBP, GIF · Max 20MB</div>
+        <input type="file" id="file-input" accept="image/*" />
+      </div>
+
+      <!-- Loading state -->
+      <div class="loading-state" id="loading-state">
+        <div class="loader"></div>
+        <div class="section-title" style="font-size:16px; margin-bottom:6px;">Analyzing your image…</div>
+        <div style="font-size:13px; color:var(--text-muted);">Our AI is reviewing your visual work</div>
+        <div class="loading-steps" id="loading-steps">
+          <div class="loading-step" data-step="0">
+            <div class="step-dot"></div> Uploading image
+          </div>
+          <div class="loading-step" data-step="1">
+            <div class="step-dot"></div> Analyzing composition
+          </div>
+          <div class="loading-step" data-step="2">
+            <div class="step-dot"></div> Evaluating color &amp; contrast
+          </div>
+          <div class="loading-step" data-step="3">
+            <div class="step-dot"></div> Generating critique
+          </div>
+          <div class="loading-step" data-step="4">
+            <div class="step-dot"></div> Calculating final score
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result Section -->
+  <div id="result-section">
+
+    <div class="result-grid">
+
+      <!-- Left: Image Preview -->
+      <div>
+        <div class="image-panel">
+          <div class="image-panel-header">
+            <div class="image-panel-title">Uploaded Image</div>
+            <button class="btn btn-ghost" style="font-size:11px; padding:5px 12px;" onclick="resetApp()">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4"/></svg>
+              New Image
+            </button>
+          </div>
+          <img id="preview-image" src="" alt="Uploaded image preview" />
+          <div class="image-panel-meta">
+            <div class="image-meta-item">
+              <strong>File</strong>
+              <span id="meta-filename">—</span>
+            </div>
+            <div class="image-meta-item">
+              <strong>Size</strong>
+              <span id="meta-filesize">—</span>
+            </div>
+            <div class="image-meta-item">
+              <strong>Type</strong>
+              <span id="meta-filetype">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Critique Panel -->
+      <div class="critique-panel" id="critique-panel">
+
+        <!-- Header / Overall -->
+        <div class="critique-header fade-in">
+          <div class="critique-header-top">
+            <div>
+              <div class="critique-label">Visual Critique Report</div>
+              <div class="critique-title">Overall Impression</div>
+            </div>
+            <div class="score-badge">
+              <div class="score-value">8.2</div>
+              <div class="score-label">/ 10</div>
+            </div>
+          </div>
+          <div class="critique-impression">
+            This image demonstrates a strong compositional sense and a confident visual voice. The photographer has made deliberate choices that communicate mood effectively. There are a few areas — particularly in tonal contrast and negative space management — where refinements could elevate the work from compelling to exceptional.
+          </div>
+          <div class="score-bar-row" id="score-bars">
+            <div class="score-bar-item">
+              <span class="score-bar-label">Composition</span>
+              <div class="score-bar-track"><div class="score-bar-fill" data-value="85"></div></div>
+              <span class="score-bar-num">8.5</span>
+            </div>
+            <div class="score-bar-item">
+              <span class="score-bar-label">Color</span>
+              <div class="score-bar-track"><div class="score-bar-fill" data-value="78"></div></div>
+              <span class="score-bar-num">7.8</span>
+            </div>
+            <div class="score-bar-item">
+              <span class="score-bar-label">Typography</span>
+              <div class="score-bar-track"><div class="score-bar-fill" data-value="72"></div></div>
+              <span class="score-bar-num">7.2</span>
+            </div>
+            <div class="score-bar-item">
+              <span class="score-bar-label">Hierarchy</span>
+              <div class="score-bar-track"><div class="score-bar-fill" data-value="80"></div></div>
+              <span class="score-bar-num">8.0</span>
+            </div>
+            <div class="score-bar-item">
+              <span class="score-bar-label">Clarity</span>
+              <div class="score-bar-track"><div class="score-bar-fill" data-value="88"></div></div>
+              <span class="score-bar-num">8.8</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible sections -->
+        <div class="critique-section open fade-in" style="animation-delay:0.05s">
+          <div class="critique-section-header" onclick="toggleSection(this)">
+            <div class="critique-section-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            </div>
+            <span class="critique-section-name">Composition</span>
+            <span class="critique-section-num">8.5 / 10</span>
+            <svg class="critique-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="critique-section-body">
+            <div class="critique-section-content">
+              The rule of thirds is applied with confidence — the primary subject anchors the left vertical axis cleanly. Foreground, midground, and background elements are balanced without feeling staged. The leading lines draw the eye inward naturally, though the upper-right quadrant carries slightly more visual weight than intended, creating a minor imbalance.
+              <div class="critique-tags">
+                <span class="critique-tag positive">Rule of thirds</span>
+                <span class="critique-tag positive">Clear subject</span>
+                <span class="critique-tag positive">Leading lines</span>
+                <span class="critique-tag caution">Minor framing tension</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="critique-section open fade-in" style="animation-delay:0.10s">
+          <div class="critique-section-header" onclick="toggleSection(this)">
+            <div class="critique-section-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </div>
+            <span class="critique-section-name">Color &amp; Contrast</span>
+            <span class="critique-section-num">7.8 / 10</span>
+            <svg class="critique-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="critique-section-body">
+            <div class="critique-section-content">
+              The color palette is thoughtfully restrained — warm neutrals dominate, punctuated by deliberate cooler tones in the shadows. However, the overall contrast ratio in the midtones is softer than ideal, which slightly reduces perceived depth. The highlight values are well-controlled, avoiding clipping. A slight boost to the shadow separation would give the image more visual punch without compromising the mood.
+              <div class="critique-tags">
+                <span class="critique-tag positive">Cohesive palette</span>
+                <span class="critique-tag positive">No highlight clipping</span>
+                <span class="critique-tag caution">Low midtone contrast</span>
+                <span class="critique-tag caution">Shadow definition</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="critique-section fade-in" style="animation-delay:0.15s">
+          <div class="critique-section-header" onclick="toggleSection(this)">
+            <div class="critique-section-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+            </div>
+            <span class="critique-section-name">Typography</span>
+            <span class="critique-section-num">7.2 / 10</span>
+            <svg class="critique-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="critique-section-body">
+            <div class="critique-section-content">
+              The typographic treatment uses two typefaces — a serif display and a sans-serif body — which is a reasonable pairing. However, the size differential between the headline and subheading is too modest, flattening the hierarchy. The tracking on the body copy is slightly loose for the measure used. Consider tightening the leading and increasing headline size by at least 30% to reinforce visual priority.
+              <div class="critique-tags">
+                <span class="critique-tag positive">Decent type pairing</span>
+                <span class="critique-tag caution">Weak size contrast</span>
+                <span class="critique-tag caution">Loose tracking</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="critique-section fade-in" style="animation-delay:0.20s">
+          <div class="critique-section-header" onclick="toggleSection(this)">
+            <div class="critique-section-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </div>
+            <span class="critique-section-name">Visual Hierarchy</span>
+            <span class="critique-section-num">8.0 / 10</span>
+            <svg class="critique-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="critique-section-body">
+            <div class="critique-section-content">
+              The primary focal point is clear and immediately apparent — the viewer's eye is guided correctly without ambiguity. Secondary elements support rather than compete with the hero element. The one weak point is the secondary call-to-action, which shares too much visual weight with the primary one, potentially diluting user intent in a design context.
+              <div class="critique-tags">
+                <span class="critique-tag positive">Clear focal point</span>
+                <span class="critique-tag positive">Supporting elements</span>
+                <span class="critique-tag caution">CTA weight balance</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Works / Could Improve -->
+        <div class="pros-cons-grid fade-in" style="animation-delay:0.25s">
+          <div class="pros-cons-card works">
+            <div class="pros-cons-label pros">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              What Works Well
+            </div>
+            <ul class="pros-cons-list">
+              <li>Strong, confident subject placement using thirds</li>
+              <li>Color palette is restrained and intentional</li>
+              <li>The mood is immediately communicated</li>
+              <li>Negative space is used purposefully</li>
+              <li>Lighting direction is consistent and flattering</li>
+            </ul>
+          </div>
+          <div class="pros-cons-card improve">
+            <div class="pros-cons-label cons">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Could Be Improved
+            </div>
+            <ul class="pros-cons-list">
+              <li>Midtone contrast could be pushed further</li>
+              <li>Headline size needs greater differentiation</li>
+              <li>Upper-right quadrant draws too much weight</li>
+              <li>Body text tracking is slightly too open</li>
+              <li>Shadow detail gets lost in darker areas</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Final score -->
+        <div class="final-score-card fade-in" style="animation-delay:0.30s">
+          <div class="final-score-number">8.2<span>/10</span></div>
+          <div class="final-score-info">
+            <div class="star-row">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span>
+              <span class="star">★</span><span class="star empty">★</span>
+            </div>
+            <div class="final-score-title">Strong Work — Refine the Details</div>
+            <div class="final-score-desc">This is a well-considered piece with genuine visual intelligence. The foundational choices are sound. Focused refinements to contrast, typographic scale, and secondary element weighting would push it into exceptional territory.</div>
+          </div>
+        </div>
+
+        <!-- Upload another -->
+        <div class="upload-another">
+          <button class="btn btn-outline btn-lg" onclick="resetApp()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Critique Another Image
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Features Strip ── -->
+<div class="features-strip" id="features-strip">
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    </div>
+    <div class="feature-title">Structured Analysis</div>
+    <div class="feature-desc">Every critique follows a consistent framework — composition, color, hierarchy, typography, and more — so you always know what to expect.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    </div>
+    <div class="feature-title">Instant Results</div>
+    <div class="feature-desc">No waiting. Upload your image and receive a complete, detailed critique in seconds. Designed for fast creative iteration.</div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+    <div class="feature-title">For Any Visual Work</div>
+    <div class="feature-desc">Photography, design mockups, brand assets, illustrations, architectural renders — Visual Review understands them all.</div>
+  </div>
+</div>
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="footer-inner">
+    <span class="footer-copy">© 2025 Visual Review. All rights reserved.</span>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+  Image uploaded successfully
+</div>
+
+<script>
+  const uploadZone = document.getElementById('upload-zone');
+  const fileInput  = document.getElementById('file-input');
+
+  // Drag & drop events
+  uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) handleFile(file);
+    else showToast('Please drop an image file');
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) handleFile(fileInput.files[0]);
+  });
+
+  function handleFile(file) {
+    // Show loading
+    uploadZone.style.display = 'none';
+    const loadingState = document.getElementById('loading-state');
+    loadingState.classList.add('active');
+
+    // Animate steps
+    const steps = document.querySelectorAll('.loading-step');
+    let stepIndex = 0;
+    steps[0].classList.add('active');
+
+    const stepInterval = setInterval(() => {
+      if (stepIndex < steps.length) {
+        if (stepIndex > 0) steps[stepIndex - 1].classList.remove('active');
+        steps[stepIndex].classList.add('done');
+        if (stepIndex < steps.length - 1) {
+          steps[stepIndex + 1].classList.add('active');
+        }
+        stepIndex++;
+      } else {
+        clearInterval(stepInterval);
+      }
+    }, 520);
+
+    // Load image preview
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('preview-image').src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+
+    // Set meta
+    document.getElementById('meta-filename').textContent = truncate(file.name, 18);
+    document.getElementById('meta-filesize').textContent = formatBytes(file.size);
+    document.getElementById('meta-filetype').textContent = file.type.split('/')[1].toUpperCase();
+
+    // After "processing" show results
+    setTimeout(() => {
+      clearInterval(stepInterval);
+      steps.forEach(s => { s.classList.remove('active'); s.classList.add('done'); });
+
+      setTimeout(() => {
+        document.getElementById('upload-section').style.display = 'none';
+        document.getElementById('features-strip').style.display = 'none';
+        const resultSection = document.getElementById('result-section');
+        resultSection.style.display = 'block';
+
+        // Animate score bars
+        setTimeout(() => {
+          document.querySelectorAll('.score-bar-fill').forEach(bar => {
+            bar.style.width = bar.dataset.value + '%';
+          });
+        }, 200);
+
+        showToast('Critique generated successfully');
+      }, 300);
+    }, 2800);
+  }
+
+  function toggleSection(header) {
+    const section = header.closest('.critique-section');
+    section.classList.toggle('open');
+  }
+
+  function resetApp() {
+    document.getElementById('result-section').style.display = 'none';
+    const uploadSection = document.getElementById('upload-section');
+    uploadSection.style.display = 'block';
+    document.getElementById('features-strip').style.display = 'grid';
+
+    const loadingState = document.getElementById('loading-state');
+    loadingState.classList.remove('active');
+    uploadZone.style.display = 'block';
+
+    document.querySelectorAll('.loading-step').forEach(s => {
+      s.classList.remove('active', 'done');
+    });
+
+    document.querySelectorAll('.score-bar-fill').forEach(bar => {
+      bar.style.width = '0';
+    });
+
+    fileInput.value = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.querySelector('svg ~ *') || (toast.lastChild.textContent = msg);
+    // Update message text node
+    toast.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = ' ' + msg; });
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function truncate(str, n) {
+    return str.length > n ? str.slice(0, n - 1) + '…' : str;
+  }
+</script>
+</body>
+</html>
